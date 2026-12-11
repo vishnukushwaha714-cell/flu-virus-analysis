@@ -1,100 +1,46 @@
-import pandas as pd
 import matplotlib.pyplot as plt
+import seaborn as sns
 
-# 1. Load Dataset
-df = pd.read_csv("flu_data.csv")
+# Data (4 Simple Lists)
+country = ["USA", "Canada", "UK", "Germany","india"]
+cases = [150000, 120000, 90000, 110000, 80000]
+deaths = [15000, 12000, 9000, 11000, 8000]
+recovered = [135000, 108000, 81000, 99000, 72000]
 
-# Remove extra spaces from column names
-df.columns = df.columns.str.strip()
+# Screen size set kiya
+plt.figure(figsize=(12, 6))
 
-# Check required columns
-required = ["Country", "Total_Cases",
-            "Total_Deaths", "Recovered"]
+# Plot 1: Line Chart
+plt.subplot(2, 3, 1)
+sns.lineplot(x=country, y=cases, marker="o")
+plt.title("1. Cases by Country")
 
-for col in required:
-    if col not in df.columns:
-        raise ValueError(f"Column missing: {col}")
+# Plot 2: Bar Chart
+plt.subplot(2, 3, 2)
+sns.barplot(x=country, y=deaths)
+plt.title("2. Deaths by Country")
 
-# Convert numerical columns
-for col in ["Total_Cases", "Total_Deaths", "Recovered"]:
-    df[col] = pd.to_numeric(df[col], errors="coerce")
+# Plot 3: Scatter Chart
+plt.subplot(2, 3, 3)
+sns.scatterplot(x=country, y=recovered)
+plt.title("3. Recovered vs Country")
 
-df = df.dropna(subset=required)
+# Plot 4: Box Chart
+plt.subplot(2, 3, 4)
+sns.boxplot(y=cases)
+plt.title("4. Cases Distribution")
 
-# Sort data
-df = df.sort_values("Total_Cases", ascending=False)
+# Plot 5: Pie Chart
+plt.subplot(2, 3, 5)
+plt.pie(cases, labels=country, autopct="%1.1f%%")
+plt.title("5. Cases Distribution by Country")
 
-# Take Top 10 Countries
-top10 = df.head(10)
-top5 = df.head(5)
+# Plot 6: Histogram
+plt.subplot(2, 3, 6)
+sns.histplot(cases, bins=5, kde=True)
+plt.title("6. Cases Distribution")
 
-# Create 6 Graphs in One Figure
-fig, ax = plt.subplots(2, 3, figsize=(18, 10))
-
-# Graph 1: Bar Chart
-ax[0, 0].bar(top10["Country"], top10["Total_Cases"])
-ax[0, 0].set_title("Country-wise Total Cases")
-ax[0, 0].set_xlabel("Country")
-ax[0, 0].set_ylabel("Total Cases")
-ax[0, 0].tick_params(axis="x", rotation=45)
-
-# Graph 2: Line Chart
-ax[0, 1].plot(
-    top10["Country"],
-    top10["Total_Cases"],
-    marker="o"
-)
-ax[0, 1].set_title("Flu Cases Trend")
-ax[0, 1].set_xlabel("Country")
-ax[0, 1].set_ylabel("Total Cases")
-ax[0, 1].tick_params(axis="x", rotation=45)
-
-# Graph 3: Pie Chart
-ax[0, 2].pie(
-    top5["Total_Cases"],
-    labels=top5["Country"],
-    autopct="%1.1f%%"
-)
-ax[0, 2].set_title("Top 5 Countries Cases Percentage")
-
-# Graph 4: Horizontal Bar Chart
-ax[1, 0].barh(
-    top10["Country"],
-    top10["Total_Deaths"]
-)
-ax[1, 0].set_title("Country-wise Total Deaths")
-ax[1, 0].set_xlabel("Total Deaths")
-ax[1, 0].invert_yaxis()
-
-# Graph 5: Scatter Plot
-ax[1, 1].scatter(
-    df["Total_Cases"],
-    df["Total_Deaths"]
-)
-ax[1, 1].set_title("Cases vs Deaths")
-ax[1, 1].set_xlabel("Total Cases")
-ax[1, 1].set_ylabel("Total Deaths")
-
-# Graph 6: Histogram
-ax[1, 2].hist(
-    df["Total_Cases"],
-    bins=10
-)
-ax[1, 2].set_title("Flu Cases Distribution")
-ax[1, 2].set_xlabel("Total Cases")
-ax[1, 2].set_ylabel("Frequency")
-
-# Main Title
-fig.suptitle("Flu Virus Data Analysis - 6 Graphs",
-             fontsize=18)
-
-# Adjust Layout
+# Save aur Show
 plt.tight_layout()
-
-# Save All Graphs
-plt.savefig("flu_6_graphs.png", dpi=300)
-
-# Display All Graphs
+plt.savefig("dashboard.png")
 plt.show()
-
-print("Graph saved as flu_6_graphs.png")
